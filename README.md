@@ -14,18 +14,18 @@ paper money, long only.
 Dip-ladder mean-reversion scalper. cbBTC on a thin pool mean-reverts on the
 minute scale, so the bot buys dips below the recent high once the price ticks
 back up off the low and sits below its fast EMA, in slices of 20% of equity,
-and scales each lot out through take-profit rungs while a hard stop caps the
-loss per lot:
+and scales each slice out through take-profit rungs while a hard stop caps the
+loss per slice:
 
 - **Entry** (decided on a bar's close, filled at the next bar's open): close at
   least 12 bps below the rolling 120-bar high of highs, close below the 8-bar
   EMA, and close above the previous close (first uptick — buyers stepping back
   in). Add-on slices only when the close is at least 3 bps below the
-  position's average cost, so slices ladder down a falling price (max 5 lots).
-- **Exits** (per lot, against that lot's own effective cost, fees included):
+  position's average cost, so slices ladder down a falling price (max 5 slices).
+- **Exits** (per slice, against that slice's own effective cost, fees included):
   take-profit rungs at +50 / +100 / +150 / +250 bps, selling 10% / 20% / 30% /
-  40% of the lot's remaining quantity at each rung; hard stop sells the whole
-  lot at −100 bps.
+  40% of the slice's remaining quantity at each rung; hard stop sells the whole
+  slice at −100 bps.
 - **End of window**: no new buys in the last 40 bars; in the last 20 bars the
   whole position is sold once it is +10 bps or better, so the window-end
   flatten does not eat the profit.
@@ -41,8 +41,8 @@ the next bar's open, paying a 4 bps fee, 2 bps modelled slippage, and
 constant-product price impact against that bar's pool depth.
 
 `main.ts` (Node 22, erasable TypeScript, standard library only) keeps the
-rolling high, the fast EMA, and one record per open lot (quantity, effective
-cost, rungs taken), reconciling each batch's fills with its lots
+rolling high, the fast EMA, and one record per open slice (quantity, effective
+cost, rungs taken), reconciling each batch's fills with its slices
 first-in-first-out. It reads no clock, no environment, and no randomness, so
 two runs on the same data produce byte-identical action logs.
 
@@ -56,12 +56,12 @@ published 1,440-bar dev window; both runs byte-identical:
 
 | Metric | Value |
 | --- | --- |
-| Net PnL | **+$32.307206** |
-| Return | +3.23% |
+| Net PnL | **+$33.181684** |
+| Return | +3.32% |
 | Trades | 88 |
-| Max drawdown | 1.0971% |
-| Fees | $4.738549 |
-| Net PnL at 2× fees | +$27.527810 |
+| Max drawdown | 0.9442% |
+| Fees | $4.739218 |
+| Net PnL at 2× fees | +$28.404635 |
 | Win rate | 80% |
 | Rejected orders | 0 |
 
